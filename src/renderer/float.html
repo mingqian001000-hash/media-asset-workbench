@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>平台网页 · 浮动面板</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --bar: #0d1015;
+      --line: #232a35;
+      --text: #e7ebf2;
+      --dim: #9aa6b8;
+      --accent: #f2a33c;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif; }
+    body { display: flex; flex-direction: column; }
+    .bar {
+      height: 40px; flex: none; display: flex; align-items: center; gap: 5px;
+      padding: 0 8px; background: var(--bar); border-bottom: 1px solid var(--line);
+    }
+    .brand { font-size: 11px; color: var(--dim); white-space: nowrap; margin-right: 2px; }
+    .tabs { display: flex; gap: 2px; flex: none; }
+    .tab {
+      border: 0; background: transparent; color: var(--dim); font-size: 11px;
+      padding: 5px 7px; border-radius: 5px; cursor: pointer; white-space: nowrap;
+    }
+    .tab:hover { background: #181e27; }
+    .tab.active { background: #1c2431; color: var(--text); }
+    .site {
+      display: none;
+      flex: none; font-size: 9px; padding: 3px 5px; border-radius: 4px;
+      border: 1px solid rgba(91,155,255,.3); background: rgba(91,155,255,.1); color: #8fc0ff;
+      white-space: nowrap;
+    }
+    .site.xpc { border-color: rgba(248,160,100,.3); background: rgba(248,160,100,.1); color: #f8b57f; }
+    .site.external { border-color: var(--line); background: #12161d; color: #77839a; }
+    #url {
+      flex: 1; min-width: 0; height: 25px; border: 1px solid var(--line); border-radius: 6px;
+      background: #0a0d11; color: #c4cdda; font-size: 10px; padding: 0 7px; outline: none;
+    }
+    .mini {
+      flex: none; height: 25px; padding: 0 7px; border: 1px solid var(--line);
+      border-radius: 6px; background: #121821; color: var(--dim); font-size: 10px; cursor: pointer;
+    }
+    .mini:hover { color: var(--text); border-color: #344052; }
+    .mini:disabled { opacity: .35; cursor: default; }
+    .fill { color: var(--accent); border-color: rgba(242,163,60,.35); background: rgba(242,163,60,.08); }
+    .close { color: #d98a8a; }
+    #host { flex: 1; min-height: 0; display: flex; background: #fff; }
+    webview { flex: 1; width: 100%; height: 100%; }
+    #toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+      background: rgba(20,24,31,.96); border: 1px solid #2c3543; color: #dfe6f1;
+      padding: 7px 12px; border-radius: 7px; font-size: 11px; opacity: 0;
+      pointer-events: none; transition: opacity .2s; white-space: nowrap; z-index: 9;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="tabs">
+      <button class="tab active" data-tab="vjshi">光厂</button>
+      <button class="tab" data-tab="xpc">新片场</button>
+    </div>
+    <span class="site" id="site">光厂</span>
+    <input id="url" type="text" readonly placeholder="当前网页链接" />
+    <button class="mini" id="back" title="后退" disabled>←</button>
+    <button class="mini" id="copy">复制</button>
+    <button class="mini fill" id="fill">填入</button>
+    <button class="mini" id="dock">停靠</button>
+    <button class="mini close" id="close">✕</button>
+  </div>
+  <div id="host"><webview id="wv" partition="persist:platform" allowpopups></webview></div>
+  <div id="toast"></div>
+  <script src="keyword-scrape.js"></script>
+  <script src="float.js"></script>
+</body>
+</html>

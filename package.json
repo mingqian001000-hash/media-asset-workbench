@@ -1,0 +1,46 @@
+{
+  "name": "media-asset-workbench",
+  "productName": "素材管理工作台",
+  "version": "1.0.0",
+  "description": "本地图片/视频素材管理、播放、台账与平台网页工作台。",
+  "main": "src/main/main.js",
+  "author": "mingqian001000-hash",
+  "license": "MIT",
+  "private": false,
+  "homepage": "https://github.com/mingqian001000-hash/media-asset-workbench#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mingqian001000-hash/media-asset-workbench.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mingqian001000-hash/media-asset-workbench/issues"
+  },
+  "keywords": [
+    "electron",
+    "media",
+    "asset-management",
+    "video",
+    "vjshi",
+    "xinpianchang"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "node _tools/build_portable.js",
+    "package": "node _tools/package_release.js"
+  },
+  "devDependencies": {
+    "electron": "45.5.0"
+  },
+  "dependencies": {
+    "xlsx": "0.18.5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron"
+    ]
+  }
+}

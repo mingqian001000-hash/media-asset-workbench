@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' media: data:; media-src 'self' media: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' media:;"
+  />
+  <title>素材管理工作台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 顶部工具栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg>
+        </div>
+        <div class="brand-text">
+          <strong>素材管理工作台</strong>
+          <small>Media Desk · 本地素材库</small>
+        </div>
+      </div>
+
+      <button class="btn primary" id="btnOpen" title="打开文件夹，并把它留在左侧素材库">
+        <svg viewBox="0 0 24 24" class="ico"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" /></svg>
+        打开文件夹
+      </button>
+
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" class="ico"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+        <input id="search" type="text" placeholder="搜索文件名、关键词、制作人员…" spellcheck="false" />
+        <kbd>Ctrl K</kbd>
+        <div id="searchPop" class="search-pop hidden"></div>
+      </div>
+
+      <div class="segmented" id="viewSwitch">
+        <button data-view="player" class="active">播放</button>
+        <button data-view="table">表格</button>
+      </div>
+
+      <div class="grow"></div>
+
+      <div class="stats" id="stats"></div>
+
+      <button class="btn ghost" id="btnImport">导入台账</button>
+      <button class="btn ghost" id="btnExport">导出台账</button>
+      <button class="btn ghost accent" id="btnWeb">
+        <svg viewBox="0 0 24 24" class="ico"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M8 4v5" /></svg>
+        平台网页
+      </button>
+      <button class="btn icon" id="btnSettings" title="设置">
+        <svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.2A1.6 1.6 0 0 0 7 19.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.2A1.6 1.6 0 0 0 4.7 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.6 1.6 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.4 1Z" /></svg>
+      </button>
+    </header>
+
+    <div id="main">
+      <!-- 左侧素材列表 + 文件树 -->
+      <aside id="sidebar">
+        <div class="side-head">
+          <div class="folder-line">
+            <div class="folder-title" id="folderName">未选择文件夹</div>
+            <button class="mini" id="btnRescan" title="重新扫描">⟳</button>
+          </div>
+          <div class="folder-path" id="folderPath">点击「打开文件夹」，或把文件夹拖进来</div>
+          <div class="folder-quick">
+            <svg viewBox="0 0 24 24" class="ico"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" /><path d="m9 12 3 3 3-3" /></svg>
+            <select id="folderQuick" title="快速切换素材库或子文件夹"></select>
+          </div>
+        </div>
+
+        <div class="fm-dock" id="fmDock">
+          <div class="fm-dock-head">
+            <span class="fm-dock-title">
+              <svg viewBox="0 0 24 24" class="ico"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" /></svg>
+              文件管理
+            </span>
+            <span class="fm-side-count" id="fmLibCount"></span>
+            <div class="grow"></div>
+            <button class="mini" id="fmAdd" title="把文件夹加入素材库">＋ 添加</button>
+            <button class="mini" id="fmToggle" title="收起 / 展开文件夹树">收起</button>
+          </div>
+          <div class="fm-dock-body" id="fmDockBody">
+            <div class="fm-side">
+              <div class="fm-side-head">
+                <span>素材库</span>
+                <span class="fm-hint">一直保留</span>
+              </div>
+              <div class="fm-tree" id="fmLibs"></div>
+              <div class="fm-side-head">
+                <span>此电脑</span>
+                <button class="fm-link" id="fmChooseRoot" title="添加文件夹">＋</button>
+              </div>
+              <div class="fm-tree" id="fmRoots"></div>
+            </div>
+          </div>
+          <div class="fm-dock-resizer" id="fmDockResizer" title="拖动调整文件夹树高度"></div>
+        </div>
+
+        <div class="dir-chips" id="dirChips"></div>
+
+        <div class="list-meta">
+          <span id="listCount">0 个素材</span>
+          <div class="list-meta-tools">
+            <label class="scope-check" title="勾选后会把子文件夹里的素材一起加载，素材多时会变慢">
+              <input id="scopeRecursive" type="checkbox" />
+              含子文件夹
+            </label>
+            <select id="sortBy" class="mini-select" title="排序">
+              <option value="name">按名称</option>
+              <option value="date">按日期</option>
+              <option value="sales">按销量</option>
+              <option value="income">按收入</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filelist" id="filelist">
+          <div class="list-empty" id="listEmpty">还没有素材<br />点击左上角「打开文件夹」</div>
+        </div>
+
+        <div class="side-foot">
+          <button class="mini" id="btnNewRecord">＋ 新增一条素材记录</button>
+        </div>
+      </aside>
+
+      <!-- 中间播放器 -->
+      <section id="stage">
+        <div class="stage-head">
+          <div class="stage-title" id="stageTitle">—</div>
+          <div class="stage-tools">
+            <span class="counter" id="stageCounter"></span>
+            <button class="mini" id="btnPrev" title="上一个 (←)">‹</button>
+            <button class="mini" id="btnNext" title="下一个 (→)">›</button>
+          </div>
+        </div>
+
+        <div class="player" id="player">
+          <video id="video" controls preload="metadata" playsinline></video>
+          <img id="image" alt="" draggable="false" />
+          <div class="empty" id="empty">
+            <div class="empty-art">
+              <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="m10 9.5 5 2.5-5 2.5v-5Z" /></svg>
+            </div>
+            <h2>选一个素材开始预览</h2>
+            <p>左侧列表点击选择 · 空格播放/暂停 · ← → 切换</p>
+          </div>
+          <div class="unsupported hidden" id="unsupported">
+            <div>
+              <strong>当前格式无法在内置播放器中预览</strong>
+              <p id="unsupportedHint">可以试试用系统播放器打开。</p>
+              <button class="btn primary" id="btnfallbackOpen">用系统播放器打开</button>
+            </div>
+          </div>
+          <div class="proxy hidden" id="proxy">
+            <div class="proxy-card">
+              <div class="proxy-spinner"></div>
+              <strong id="proxyTitle">正在准备 MOV 预览…</strong>
+              <div class="proxy-bar"><span id="proxyBar"></span></div>
+              <p id="proxyHint">第一次打开这种 MOV 会生成预览文件，之后同一条素材可以直接播放。</p>
+              <button class="mini" id="proxySystem">先用系统播放器打开</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-foot">
+          <div class="chips" id="mediaChips"></div>
+          <div class="grow"></div>
+          <button class="mini" id="btnRevealStage">打开位置</button>
+          <button class="mini" id="btnCopyPath">复制路径</button>
+          <button class="mini" id="btnFullscreen">全屏</button>
+        </div>
+      </section>
+
+      <!-- 右侧素材信息 -->
+      <aside id="info">
+        <div class="info-head">
+          <div class="info-title-wrap">
+            <div class="info-title" id="infoName">未选择素材</div>
+            <div class="info-sub" id="infoSub">从左侧选择一个文件</div>
+          </div>
+          <span class="save-state" id="saveState"></span>
+        </div>
+
+        <div class="info-scroll" id="infoScroll">
+          <section class="card">
+            <div class="card-title">销售数据 <span class="hint">改动自动保存</span></div>
+            <div class="stat-grid">
+              <label class="stat">
+                <span>卖出次数</span>
+                <input id="fSales" type="number" min="0" step="1" placeholder="0" />
+              </label>
+              <label class="stat">
+                <span>收入 / 元</span>
+                <input id="fIncome" type="number" min="0" step="0.01" placeholder="0" />
+              </label>
+              <label class="stat">
+                <span>提现次数</span>
+                <input id="fWithdraw" type="number" min="0" step="1" placeholder="0" />
+              </label>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-title">平台链接 <span class="hint">「打开」在右侧网页中查看</span></div>
+            <div class="link-row">
+              <span class="ptag vj">光厂</span>
+              <input id="fVjshi" type="text" placeholder="https://www.vjshi.com/watch/..." spellcheck="false" />
+              <button class="mini" data-open="vjshi">打开</button>
+              <button class="mini" data-copy="vjshi">复制</button>
+            </div>
+            <div class="link-row">
+              <span class="ptag xp">新片场</span>
+              <input id="fXpc" type="text" placeholder="https://stock.xinpianchang.com/..." spellcheck="false" />
+              <button class="mini" data-open="xpc">打开</button>
+              <button class="mini" data-copy="xpc">复制</button>
+            </div>
+            <div class="quick-links">
+              <button class="mini wide" id="btnPlatformBackend">打开平台后台（右侧对照填写）</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-title">素材信息</div>
+            <label class="field">
+              <span>时间</span>
+              <input id="fDate" type="date" />
+            </label>
+            <label class="field">
+              <span>项目类型</span>
+              <select id="fType"></select>
+            </label>
+            <div class="field kw-field">
+              <span>关键词</span>
+              <div class="kw-head">
+                <div class="chips" id="keywordChips"></div>
+              </div>
+              <div class="kw-input-row">
+                <input id="fKeywordInput" class="chip-input" type="text" placeholder="输入后回车添加，多个词用空格隔开" />
+                <button class="kw-edit" id="btnEditKeywords" type="button" title="编辑关键词">编辑</button>
+              </div>
+            </div>
+            <label class="field">
+              <span>制作人员</span>
+              <input id="fStaff" list="staffList" type="text" placeholder="谁做的" />
+              <datalist id="staffList"></datalist>
+              <datalist id="typeList"></datalist>
+            </label>
+            <label class="field">
+              <span>备注</span>
+              <textarea id="fNotes" rows="2" placeholder="备注、授权到期、客户反馈…"></textarea>
+            </label>
+          </section>
+
+          <section class="card">
+            <div class="card-title">文件信息</div>
+            <dl class="kv" id="fileInfo"></dl>
+          </section>
+
+          <section class="card actions-card">
+            <button class="btn wide" id="btnCopyKeywords">复制关键词</button>
+            <button class="btn wide" id="btnCopyName">复制文件名</button>
+            <div class="row2">
+              <button class="btn" id="btnReveal">打开所在文件夹</button>
+              <button class="btn" id="btnOpenMedia">系统播放器</button>
+            </div>
+            <button class="btn wide danger" id="btnDeleteRecord">删除这条记录</button>
+          </section>
+        </div>
+
+      </aside>
+
+      <div id="webresizer" class="hidden"></div>
+
+      <!-- 右侧平台网页 -->
+      <aside id="webpanel" class="hidden">
+        <div class="web-head">
+          <div class="web-tabs">
+            <button class="tab active" data-tab="vjshi">光厂后台</button>
+            <button class="tab" data-tab="xpc">新片场后台</button>
+          </div>
+          <button class="mini" id="webBack" title="后退" disabled>←</button>
+          <button class="mini" id="webFloat" title="浮动面板：在独立窗口中打开">⇱</button>
+          <button class="mini" id="webSplit" title="分屏：左侧素材/播放器 + 右侧网页">◫</button>
+          <button class="mini" id="webMax" title="放大网页（隐藏播放器与信息栏）">⤢</button>
+          <button class="mini" id="webReload" title="刷新">⟳</button>
+          <button class="mini" id="webExternal" title="用系统浏览器打开">↗</button>
+          <button class="mini" id="webClose" title="关闭">✕</button>
+        </div>
+        <div class="web-urlbar">
+          <span class="web-url-site" id="webUrlSite">光厂</span>
+          <input id="webUrlInput" type="text" readonly placeholder="当前网页链接" title="当前网页链接" />
+          <button class="mini" id="webCopyUrl" title="复制当前网页链接" disabled>复制</button>
+          <button class="mini web-save-url" id="webSaveUrl" title="填入当前素材对应平台链接" disabled>填入</button>
+        </div>
+        <div id="webviewHost"></div>
+      </aside>
+    </div>
+
+    <!-- 表格视图 -->
+    <div id="tableview" class="hidden">
+      <div class="table-head">
+        <div class="table-title">
+          素材台账
+          <span class="hint">只有打了关键词的素材才会显示在这里</span>
+          <span class="hint" id="tableSummary"></span>
+        </div>
+        <div class="grow"></div>
+        <button class="btn ghost" id="btnTableAdd">＋ 新增一行</button>
+        <button class="btn ghost" id="btnTableExport">导出</button>
+      </div>
+      <div class="table-wrap">
+        <table id="ledger">
+          <thead>
+            <tr>
+              <th class="col-date" data-sort="date">时间</th>
+              <th class="col-name" data-sort="name">文件名</th>
+              <th class="col-type" data-sort="projectType">项目类型</th>
+              <th class="col-kw">关键词</th>
+              <th class="col-link">上传视频网站</th>
+              <th class="col-num" data-sort="sales">卖出</th>
+              <th class="col-num" data-sort="income">收入</th>
+              <th class="col-num" data-sort="withdraw">提现</th>
+              <th class="col-staff">制作人员</th>
+              <th class="col-note">备注</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+      <div class="table-foot" id="tableFoot"></div>
+    </div>
+  </div>
+
+  <!-- 设置弹层 -->
+  <dialog id="settingsDialog" class="modal">
+    <form method="dialog" class="modal-body">
+      <h3>设置</h3>
+      <label class="field">
+        <span>常用制作人员（逗号分隔）</span>
+        <input id="sStaff" type="text" placeholder="陈怡馨，黄卓贤" />
+      </label>
+      <label class="field">
+        <span>项目类型（逗号分隔）</span>
+        <input id="sTypes" type="text" placeholder="AE模板，实拍，三维动画" />
+      </label>
+      <label class="field">
+        <span>光厂（VJ师）后台地址</span>
+        <input id="sVj" type="text" />
+      </label>
+      <label class="field">
+        <span>新片场后台地址</span>
+        <input id="sXpc" type="text" />
+      </label>
+      <div class="modal-row">
+        <button type="button" class="btn" id="btnOpenData">打开数据文件夹</button>
+        <span class="hint">数据保存在本地 library.json</span>
+      </div>
+      <div class="modal-row">
+        <button type="button" class="btn" id="btnWriteSidecar">立即写入标记文件</button>
+        <span class="hint" id="sidecarHint">素材文件夹里的隐藏文件，拷贝文件夹时会一起带走</span>
+      </div>
+      <div class="about-line">素材管理工作台 <span id="appVersion">v1.0.0</span> · MIT License</div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnSettingsCancel">取消</button>
+        <button type="submit" class="btn primary" id="btnSettingsSave">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 关键词编辑弹层 -->
+  <dialog id="keywordDialog" class="modal kw-modal">
+    <form method="dialog" class="modal-body" id="keywordForm">
+      <h3>编辑关键词</h3>
+      <p class="kw-help">用空格分隔，最多 30 组；合计不超过 120 字，空格不计入字数。重复的词会自动合并。</p>
+      <textarea id="kwText" rows="5" spellcheck="false" placeholder="玫瑰花 情人节 爱情 竖版 LOVE 2月14日 竖屏"></textarea>
+      <div class="kw-meta">
+        <span id="kwStats">0 / 30 组 · 0 / 120 字</span>
+        <span class="kw-warn" id="kwWarn"></span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="kwCancel">取消</button>
+        <button type="submit" class="btn primary" id="kwSave">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 导出菜单 -->
+  <div id="exportMenu" class="popmenu hidden">
+    <button data-format="xlsx">导出 Excel (.xlsx)</button>
+    <button data-format="csv">导出 CSV (.csv)</button>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div id="panelMenu" class="panel-menu hidden">
+    <button data-panel="float">浮动面板</button>
+    <button data-panel="close">关闭面板</button>
+  </div>
+
+  <script src="keyword-scrape.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

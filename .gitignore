@@ -1,0 +1,33 @@
+# dependencies / build output
+node_modules/
+release/
+dist/
+*.log
+pnpm-debug.log*
+npm-debug.log*
+
+# local runtime data and temporary test folders
+_tmp_*/
+_tmp-*
+_shots/
+docs/screenshot-*.png
+*.tmp
+*.bak
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Windows shortcuts and local environment
+*.lnk
+.env
+.env.*
+!.env.example
+
+# archives built by package script
+*.zip
+*.7z
+*.sha256
