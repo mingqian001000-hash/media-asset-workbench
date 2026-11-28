@@ -312,7 +312,10 @@ function createWindow() {
     minHeight: 680,
     backgroundColor: '#0c0e12',
     title: '素材管理工作台',
-    icon: path.join(__dirname, '..', '..', 'assets', 'icon.ico'),
+    icon:
+      process.platform === 'darwin'
+        ? path.join(__dirname, '..', '..', 'assets', 'icon.png')
+        : path.join(__dirname, '..', '..', 'assets', 'icon.ico'),
     show: false,
     autoHideMenuBar: true,
     webPreferences: {
@@ -378,7 +381,10 @@ function openWebFloatWindow(payload = {}) {
     minHeight: 320,
     backgroundColor: '#0c0e12',
     title: '平台网页 · 浮动面板',
-    icon: path.join(__dirname, '..', '..', 'assets', 'icon.ico'),
+    icon:
+      process.platform === 'darwin'
+        ? path.join(__dirname, '..', '..', 'assets', 'icon.png')
+        : path.join(__dirname, '..', '..', 'assets', 'icon.ico'),
     show: false,
     autoHideMenuBar: true,
     webPreferences: {
@@ -991,7 +997,13 @@ if (!gotLock) {
     store.init(path.join(app.getPath('userData'), 'library.json'));
     await fsp.mkdir(CACHE_DIR, { recursive: true });
     protocol.handle('media', handleMediaRequest);
-    Menu.setApplicationMenu(null);
+    if (process.platform === 'darwin') {
+      Menu.setApplicationMenu(
+        Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }])
+      );
+    } else {
+      Menu.setApplicationMenu(null);
+    }
     registerIpc();
     createWindow();
 

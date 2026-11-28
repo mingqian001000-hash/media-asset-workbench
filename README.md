@@ -19,6 +19,8 @@
 
 解压后双击 `素材管理工作台.exe` 即可，无需安装。详细步骤见 [安装说明](docs/INSTALL.md)。
 
+macOS 版本使用 `media-asset-workbench-v1.0.0-mac-arm64.zip`（Apple Silicon）或 `...-mac-x64.zip`（Intel），说明见 [macOS 版本说明](docs/MAC.md)。
+
 > 当前版本未做代码签名，Windows SmartScreen 可能提示“未知发布者”；请从本仓库 Releases 下载并核对 SHA256。
 
 ---

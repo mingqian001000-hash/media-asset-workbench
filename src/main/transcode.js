@@ -26,6 +26,8 @@ function ffmpegPath() {
   const candidates = [
     process.env.MEDIADESK_FFMPEG,
     path.join(__dirname, '..', '..', 'bin', FFMPEG_NAME),
+    '/opt/homebrew/bin/ffmpeg',
+    '/usr/local/bin/ffmpeg',
     process.resourcesPath ? path.join(process.resourcesPath, 'app', 'bin', FFMPEG_NAME) : '',
     process.resourcesPath ? path.join(process.resourcesPath, 'bin', FFMPEG_NAME) : ''
   ].filter(Boolean);

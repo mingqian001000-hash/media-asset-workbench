@@ -228,9 +228,37 @@ function powershellDrives() {
   });
 }
 
-/** 枚举 Windows 盘符；拿不到卷标时退回 A-Z 探测。 */
+async function darwinDrives() {
+  const drives = [{ name: 'Macintosh HD', label: 'Macintosh HD', path: '/', kind: 'drive', driveType: 3 }];
+  try {
+    const entries = await fsp.readdir('/Volumes', { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
+      const full = path.join('/Volumes', entry.name);
+      try {
+        const stat = await fsp.stat(full);
+        if (!stat.isDirectory()) continue;
+        if (fs.realpathSync(full) === '/') continue;
+        drives.push({ name: entry.name, label: entry.name, path: full, kind: 'drive', driveType: 3 });
+      } catch {
+        /* ignore inaccessible volume */
+      }
+    }
+  } catch {
+    /* /Volumes may not be readable in some sandboxes */
+  }
+  return drives;
+}
+
+/** 枚举 Windows 盘符；macOS 使用 / 和 /Volumes 下的挂载卷。 */
 async function getDrives() {
   if (driveCache && Date.now() - driveCache.at < 60_000) return driveCache.drives;
+
+  if (process.platform === 'darwin') {
+    const drives = await darwinDrives();
+    driveCache = { at: Date.now(), drives };
+    return drives;
+  }
 
   let drives = await powershellDrives();
   if (!drives.length) {

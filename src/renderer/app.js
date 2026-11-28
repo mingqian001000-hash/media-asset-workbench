@@ -40,10 +40,12 @@ function normalizeKey(name) {
 }
 
 function pathKey(target) {
-  return String(target || '')
-    .replace(/\//g, '\\')
-    .replace(/\\+$/, '')
+  const normalized = String(target || '')
+    .replace(/\\/g, '/')
+    .replace(/\/+/g, '/')
+    .replace(/\/+$/, '')
     .toLowerCase();
+  return normalized || '/';
 }
 
 function samePath(a, b) {
@@ -933,7 +935,8 @@ function isInsidePath(child, parent) {
   if (!child || !parent) return false;
   const c = pathKey(child);
   const p = pathKey(parent);
-  return c === p || c.startsWith(`${p}\\`);
+  if (p === '/') return c.startsWith('/');
+  return c === p || c.startsWith(`${p}/`);
 }
 
 function relativeSubdir(child, parent) {
@@ -956,7 +959,8 @@ function joinSubdir(dir) {
 function dirOfPath(target) {
   const text = String(target || '');
   const index = Math.max(text.lastIndexOf('\\'), text.lastIndexOf('/'));
-  if (index <= 0) return text;
+  if (index < 0) return text;
+  if (index === 0) return '/';
   let dir = text.slice(0, index);
   if (/^[A-Za-z]:$/.test(dir)) dir += '\\';
   return dir;
