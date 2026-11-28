@@ -31,9 +31,12 @@
 
 ### 工程与发布
 
+- 增加 macOS 支持：适配 `/` 与 `/Volumes` 文件树、macOS 常用目录、Homebrew FFmpeg 查找、Mac 应用打包脚本。
+- 增加 macOS arm64 / x64 未签名便携包和 `docs/MAC.md`。
 - 增加 MIT LICENSE、第三方许可证说明、隐私说明、安装/构建/发布文档。
 - 增加 `.gitignore`、`.gitattributes`、GitHub Actions 发布工作流。
 - 增加 `pnpm run package`：生成带版本号的便携版 ZIP 和 SHA-256 校验文件。
+- 增加 `node _tools/build_mac.js`：在 macOS 上生成 `.app` 和 ZIP。
 - 固定 Electron 45.5.0、xlsx 0.18.5。
 
 ### 已知限制

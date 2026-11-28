@@ -31,3 +31,6 @@ desktop.ini
 *.zip
 *.7z
 *.sha256
+
+_packager/
+
