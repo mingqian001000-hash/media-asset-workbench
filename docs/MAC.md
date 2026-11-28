@@ -16,6 +16,7 @@
    - 或执行：
      ```bash
      xattr -cr /Applications/素材管理工作台.app
+     codesign --force --deep --sign - /Applications/素材管理工作台.app
      open /Applications/素材管理工作台.app
      ```
 
