@@ -33,12 +33,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Ensure Electron runtime
-        shell: pwsh
-        run: |
-          $electronDir = Get-ChildItem node_modules/.pnpm -Directory -Filter 'electron@*' | Select-Object -First 1
-          if (-not $electronDir) { throw 'electron package not found' }
-          $installer = Join-Path $electronDir.FullName 'node_modules/electron/install.js'
-          node $installer
+        run: node _tools/ensure_electron.js
 
       - name: Build and package
         run: pnpm run package
